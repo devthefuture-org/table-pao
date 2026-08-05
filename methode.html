@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La méthode — La Table P·A·O</title>
 <meta name="description" content="Générer et mémoriser une passphrase maîtresse avec des dés physiques et des scènes Personnage·Action·Objet : entropie quantifiable, mémoire durable, protocole papier complet.">
+<script>
+// Applique le thème choisi avant le premier rendu (clé absente = suivre le système).
+try{
+  var t = localStorage.getItem('table-pao:theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+}catch(e){ /* stockage indisponible (navigation privée) : suivre le système */ }
+</script>
 <style>
 :root{
   color-scheme:dark;
@@ -17,8 +24,10 @@
   --card-gloss:rgba(255,255,255,.7);
   --gold-ink:#7a5a20;
 }
+/* Tokens sombres en double — préférence système (sauf clair forcé) et sombre
+   forcé via data-theme. Garder les deux blocs synchronisés. */
 @media(prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
     --felt:#131F18; --felt-deep:#0B130E; --felt-line:#26352C;
     --ivory-edge:#39463C;
     --ink:#EAE4D2; --ink-soft:#A9B2A3;
@@ -28,6 +37,31 @@
     --gold-ink:#CFA95C;
   }
 }
+:root[data-theme="dark"]{
+  --felt:#131F18; --felt-deep:#0B130E; --felt-line:#26352C;
+  --ivory-edge:#39463C;
+  --ink:#EAE4D2; --ink-soft:#A9B2A3;
+  --pip:#D4574A;
+  --card-hi:#222B24; --card-lo:#1B241D;
+  --card-gloss:rgba(255,255,255,.06);
+  --gold-ink:#CFA95C;
+}
+.theme-switch{
+  position:fixed;top:12px;right:12px;z-index:30;
+  display:flex;gap:2px;padding:3px;
+  background:rgba(0,0,0,.25);border:1px solid var(--felt-line);border-radius:999px;
+  backdrop-filter:blur(4px);
+}
+.theme-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:28px;height:28px;padding:0;border-radius:999px;
+  border:none;background:none;color:var(--ivory-shade);cursor:pointer;
+}
+.theme-btn:hover{color:var(--ivory)}
+.theme-btn[aria-pressed="true"]{background:var(--brass);color:var(--felt-deep)}
+.theme-btn svg{width:15px;height:15px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media print{.theme-switch{display:none}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   background:
@@ -79,6 +113,21 @@ a{color:var(--gold-ink)}
 </style>
 </head>
 <body>
+
+<nav class="theme-switch" aria-label="Thème">
+  <button type="button" class="theme-btn" data-theme-set="" title="Suivre le thème du système">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span class="visually-hidden">Système</span>
+  </button>
+  <button type="button" class="theme-btn" data-theme-set="light" title="Thème clair">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <span class="visually-hidden">Clair</span>
+  </button>
+  <button type="button" class="theme-btn" data-theme-set="dark" title="Thème sombre">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span class="visually-hidden">Sombre</span>
+  </button>
+</nav>
 
 <header class="wrap">
   <div class="eyebrow">La méthode</div>
@@ -157,8 +206,25 @@ a{color:var(--gold-ink)}
 </main>
 
 <div class="foot wrap">
-  <p><a href="index.html">Le générateur</a> · <a href="table-pao-imprimable.pdf">Tables PDF</a> — outil 100 % local, aucune donnée transmise ni stockée.</p>
+  <p><a href="index.html">Le générateur</a> · <a href="table-pao-imprimable.pdf">Tables PDF</a> — outil 100 % local, aucune donnée transmise ; rien du tirage n'est stocké.</p>
 </div>
+
+<script>
+const themeBtns = document.querySelectorAll(".theme-btn");
+function applyTheme(t, persist){
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  else { t = ""; delete document.documentElement.dataset.theme; }
+  if (persist){
+    try{
+      if (t) localStorage.setItem("table-pao:theme", t);
+      else localStorage.removeItem("table-pao:theme");
+    }catch(e){ /* stockage indisponible : préférence limitée à la session */ }
+  }
+  themeBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.themeSet || "") === t)));
+}
+themeBtns.forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.themeSet, true)));
+applyTheme(document.documentElement.dataset.theme || "", false);
+</script>
 
 </body>
 </html>

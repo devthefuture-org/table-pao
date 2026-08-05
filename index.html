@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Table PAO — générateur de passphrase Personnage·Action·Objet</title>
+<script>
+// Applique le thème choisi avant le premier rendu (clé absente = suivre le système).
+try{
+  var t = localStorage.getItem('table-pao:theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+}catch(e){ /* stockage indisponible (navigation privée) : suivre le système */ }
+</script>
 <style>
 :root{
   color-scheme:dark;
@@ -28,8 +35,10 @@
   --die-gloss:#fff;
   --pad-top:rgba(18,42,31,.92);
 }
+/* Tokens sombres en double — préférence système (sauf clair forcé) et sombre
+   forcé via data-theme. Garder les deux blocs synchronisés. */
 @media(prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
     --felt:#131F18;
     --felt-deep:#0B130E;
     --felt-line:#26352C;
@@ -46,6 +55,37 @@
     --pad-top:rgba(10,17,12,.92);
   }
 }
+:root[data-theme="dark"]{
+  --felt:#131F18;
+  --felt-deep:#0B130E;
+  --felt-line:#26352C;
+  --ivory-edge:#39463C;
+  --ink:#EAE4D2;
+  --ink-soft:#A9B2A3;
+  --pip:#D4574A;
+  --card-hi:#222B24;
+  --card-lo:#1B241D;
+  --card-gloss:rgba(255,255,255,.06);
+  --group-bg:rgba(255,255,255,.04);
+  --gold-ink:#CFA95C;
+  --die-gloss:rgba(255,255,255,.1);
+  --pad-top:rgba(10,17,12,.92);
+}
+.theme-switch{
+  position:fixed;top:12px;right:12px;z-index:30;
+  display:flex;gap:2px;padding:3px;
+  background:rgba(0,0,0,.25);border:1px solid var(--felt-line);border-radius:999px;
+  backdrop-filter:blur(4px);
+}
+.theme-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:28px;height:28px;padding:0;border-radius:999px;
+  border:none;background:none;color:var(--ivory-shade);cursor:pointer;
+}
+.theme-btn:hover{color:var(--ivory)}
+.theme-btn[aria-pressed="true"]{background:var(--brass);color:var(--felt-deep)}
+.theme-btn svg{width:15px;height:15px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -207,6 +247,7 @@ button:focus-visible,.slot:focus-visible,input:focus-visible,summary:focus-visib
 #printzone{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
+  .theme-switch{display:none}
   body.print-ref > *:not(#printzone){display:none !important}
   body.print-ref #printzone{display:block;font-family:Georgia,serif;color:#000}
   #printzone h1{font-size:15pt;margin-bottom:2pt}
@@ -219,6 +260,21 @@ button:focus-visible,.slot:focus-visible,input:focus-visible,summary:focus-visib
 </style>
 </head>
 <body>
+
+<nav class="theme-switch" aria-label="Thème">
+  <button type="button" class="theme-btn" data-theme-set="" title="Suivre le thème du système">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span class="visually-hidden">Système</span>
+  </button>
+  <button type="button" class="theme-btn" data-theme-set="light" title="Thème clair">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <span class="visually-hidden">Clair</span>
+  </button>
+  <button type="button" class="theme-btn" data-theme-set="dark" title="Thème sombre">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span class="visually-hidden">Sombre</span>
+  </button>
+</nav>
 
 <header class="wrap">
   <div class="eyebrow">Générateur hors ligne · dés physiques</div>
@@ -287,7 +343,7 @@ button:focus-visible,.slot:focus-visible,input:focus-visible,summary:focus-visib
     <p><strong>Ne rejouez jamais un tirage qui ne vous plaît pas.</strong> Relancer jusqu'à obtenir une scène « facile » détruit l'uniformité du tirage. La scène étrange est précisément celle qui se retient.</p>
     <p><strong>Ce qui se tape</strong> : la ligne ci-dessus — les mots-clés sans article ni accent, séparés par des tirets. <strong>Ce qui se mémorise</strong> : la scène complète, visualisée avec exagération (taille, son, mouvement, absurde).</p>
     <p><strong>Repères</strong> : 2 scènes ≈ 47 bits (minimum avec une KDF forte type Argon2id) · 3 scènes ≈ 70 bits (confortable, recommandé pour une passphrase maîtresse) · 4 scènes ≈ 93 bits (excellent). Marquez une scène « fantôme » pour appliquer le protocole papier : elle fait partie de la phrase mais ne s'écrit nulle part.</p>
-    <p><strong>Usage hors ligne</strong> : enregistrez cette page (Ctrl/Cmd+S) et ouvrez-la sans connexion. Aucune donnée n'est stockée ni transmise ; fermer l'onglet efface tout.</p>
+    <p><strong>Usage hors ligne</strong> : enregistrez cette page (Ctrl/Cmd+S) et ouvrez-la sans connexion. Rien du tirage n'est stocké ni transmis — fermer l'onglet efface tout (seule la préférence de thème est retenue localement).</p>
   </section>
 </main>
 
@@ -609,6 +665,22 @@ document.getElementById("btn-print").addEventListener("click", () => {
 });
 
 render();
+
+/* ---------- thème ---------- */
+const themeBtns = document.querySelectorAll(".theme-btn");
+function applyTheme(t, persist){
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  else { t = ""; delete document.documentElement.dataset.theme; }
+  if (persist){
+    try{
+      if (t) localStorage.setItem("table-pao:theme", t);
+      else localStorage.removeItem("table-pao:theme");
+    }catch(e){ /* stockage indisponible : préférence limitée à la session */ }
+  }
+  themeBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.themeSet || "") === t)));
+}
+themeBtns.forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.themeSet, true)));
+applyTheme(document.documentElement.dataset.theme || "", false);
 </script>
 </body>
 </html>
