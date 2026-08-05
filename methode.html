@@ -7,10 +7,26 @@
 <meta name="description" content="Générer et mémoriser une passphrase maîtresse avec des dés physiques et des scènes Personnage·Action·Objet : entropie quantifiable, mémoire durable, protocole papier complet.">
 <style>
 :root{
+  color-scheme:dark;
   --felt:#1C3B2E; --felt-deep:#122A1F; --felt-line:#2A4C3B;
   --ivory:#F4EFE1; --ivory-shade:#E7DFC9; --ivory-edge:#D8CDAF;
   --ink:#25332A; --ink-soft:#4A5A4E;
   --pip:#B5372C; --brass:#B3904E; --brass-bright:#D9BE80;
+  /* surfaces de carte (l'ivoire sert aussi de texte côté feutre : vars dédiées) */
+  --card-hi:var(--ivory); --card-lo:var(--ivory-shade);
+  --card-gloss:rgba(255,255,255,.7);
+  --gold-ink:#7a5a20;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --felt:#131F18; --felt-deep:#0B130E; --felt-line:#26352C;
+    --ivory-edge:#39463C;
+    --ink:#EAE4D2; --ink-soft:#A9B2A3;
+    --pip:#D4574A;
+    --card-hi:#222B24; --card-lo:#1B241D;
+    --card-gloss:rgba(255,255,255,.06);
+    --gold-ink:#CFA95C;
+  }
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -37,17 +53,17 @@ nav a.primary{border-color:var(--brass);color:var(--brass-bright)}
 nav a:hover{border-color:var(--brass)}
 
 .card{
-  background:linear-gradient(178deg,var(--ivory),var(--ivory-shade));
+  background:linear-gradient(178deg,var(--card-hi),var(--card-lo));
   color:var(--ink);
   border-radius:14px;border:1px solid var(--ivory-edge);
-  box-shadow:0 10px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.7);
+  box-shadow:0 10px 24px rgba(0,0,0,.35), inset 0 1px 0 var(--card-gloss);
   padding:26px 30px;margin-bottom:24px;
 }
 .card h2{font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:var(--pip);font-weight:700;margin-bottom:14px}
 .card h3{font-size:1.05rem;margin:18px 0 6px;color:var(--ink)}
 .card p{margin-bottom:10px}
 .card p:last-child{margin-bottom:0}
-.card em{color:#7a5a20;font-style:normal;font-weight:600}
+.card em{color:var(--gold-ink);font-style:normal;font-weight:600}
 .card .scene-ex{font-size:1.25rem;font-style:italic;margin:12px 0;padding-left:16px;border-left:3px solid var(--brass)}
 .card .k{background:var(--felt-deep);color:var(--ivory);border-radius:6px;padding:2px 8px;font-size:.85em}
 .small{font-size:.85rem;color:var(--ink-soft)}
@@ -57,8 +73,8 @@ th{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink
 td.num{font-family:ui-monospace,Menlo,Consolas,monospace}
 .foot{text-align:center;font-size:.78rem;color:var(--ivory-shade);margin-top:34px}
 .foot a{color:var(--brass-bright)}
-a{color:#7a5a20}
-.card a{color:#7a5a20}
+a{color:var(--gold-ink)}
+.card a{color:var(--gold-ink)}
 @media(max-width:560px){.card{padding:20px 18px}}
 </style>
 </head>
