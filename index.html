@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Table PAO — générateur de passphrase Personnage·Action·Objet</title>
+<style>
+:root{
+  --felt:#1C3B2E;
+  --felt-deep:#122A1F;
+  --felt-line:#2A4C3B;
+  --ivory:#F4EFE1;
+  --ivory-shade:#E7DfC9;
+  --ivory-edge:#D8CDAF;
+  --ink:#25332A;
+  --ink-soft:#4A5A4E;
+  --pip:#B5372C;
+  --brass:#B3904E;
+  --brass-bright:#D9BE80;
+  --ok:#3E7B57;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,.06), transparent 60%),
+    radial-gradient(1600px 900px at 50% 110%, rgba(0,0,0,.35), transparent 55%),
+    var(--felt);
+  color:var(--ivory);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  min-height:100vh;
+  padding-bottom:120px;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.display{font-family:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+/* ---------- entête ---------- */
+header{padding:44px 0 26px;text-align:center}
+.eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--brass-bright);opacity:.9}
+h1{font-size:clamp(2.1rem,6vw,3.1rem);font-weight:600;margin:.35em 0 .2em;letter-spacing:.01em}
+h1 .amp{color:var(--brass-bright);font-style:italic}
+.tagline{color:var(--ivory-shade);font-style:italic;font-size:1.02rem;max-width:34em;margin:0 auto}
+.specs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.spec{border:1px solid var(--felt-line);border-radius:999px;padding:4px 14px;font-size:.78rem;color:var(--ivory-shade);background:rgba(0,0,0,.15)}
+
+/* ---------- barre d'outils ---------- */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper span{font-size:.9rem;color:var(--ivory-shade)}
+.stepper button{width:34px;height:34px;border-radius:8px;border:1px solid var(--felt-line);background:var(--felt-deep);color:var(--ivory);font-size:1.2rem;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper .count{min-width:1.4em;text-align:center;font-size:1.15rem}
+.toolbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--felt-line);background:var(--felt-deep);color:var(--ivory);border-radius:9px;padding:8px 14px;font-size:.85rem;cursor:pointer}
+.btn:hover{border-color:var(--brass)}
+.btn.brass{border-color:var(--brass);color:var(--brass-bright)}
+
+/* ---------- cartes de scène ---------- */
+.scene{
+  background:linear-gradient(178deg,var(--ivory),var(--ivory-shade));
+  color:var(--ink);
+  border-radius:14px;
+  border:1px solid var(--ivory-edge);
+  box-shadow:0 10px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.7);
+  padding:20px 22px 24px;
+  margin-bottom:22px;
+}
+.scene.ghost{border:1.5px dashed var(--brass);box-shadow:0 10px 24px rgba(0,0,0,.35), 0 0 0 4px rgba(179,144,78,.18)}
+.scene-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.scene-num{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft)}
+.scene-head .fill{flex:1}
+.ghost-toggle{border:1px solid var(--ivory-edge);background:transparent;color:var(--ink-soft);border-radius:999px;padding:4px 12px;font-size:.74rem;cursor:pointer}
+.ghost-toggle[aria-pressed="true"]{border-color:var(--brass);color:#8a6a2c;background:rgba(179,144,78,.12)}
+.scene-clear{border:none;background:transparent;color:var(--ink-soft);font-size:.78rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ghost-note{font-size:.78rem;color:#8a6a2c;margin:-8px 0 12px;display:none}
+.scene.ghost .ghost-note{display:block}
+
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:620px){.groups{grid-template-columns:1fr}}
+.group{border:1px solid var(--ivory-edge);border-radius:10px;padding:10px 12px 12px;background:rgba(255,255,255,.35)}
+.group-label{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+.slots{display:flex;gap:8px}
+.slot{
+  width:44px;height:44px;border-radius:9px;cursor:pointer;padding:0;
+  border:1.5px dashed var(--ivory-edge);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+}
+.slot.filled{border-style:solid;border-color:var(--ink);background:var(--ivory)}
+.slot.active{border-color:var(--pip);border-style:solid;box-shadow:0 0 0 3px rgba(181,55,44,.18)}
+.slot svg{width:30px;height:30px;display:block}
+.word{margin-top:9px;min-height:1.3em;font-size:.92rem}
+.word.set{font-weight:600}
+.word.unset{color:var(--ink-soft);font-style:italic;font-size:.82rem}
+.word .code{color:var(--ink-soft);font-weight:400;font-size:.74rem;margin-left:.4em}
+
+.sentence{
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--ivory-edge);
+  font-size:clamp(1.25rem,3.4vw,1.65rem);line-height:1.45;font-style:italic;
+}
+.sentence .pending{color:var(--ink-soft);letter-spacing:.15em}
+.sentence .done-dot{color:var(--pip)}
+
+/* ---------- entropie & phrase ---------- */
+.panel{background:rgba(0,0,0,.22);border:1px solid var(--felt-line);border-radius:14px;padding:18px 20px;margin-bottom:22px}
+.panel h2{font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--brass-bright);font-weight:600;margin-bottom:12px}
+.meter{position:relative;height:14px;border-radius:999px;background:var(--felt-deep);border:1px solid var(--felt-line);overflow:hidden}
+.meter .bar{position:absolute;inset:0;width:0%;background:linear-gradient(90deg,var(--brass),var(--brass-bright));transition:width .35s ease}
+.ticks{display:flex;justify-content:space-between;font-size:.68rem;color:var(--ivory-shade);margin-top:5px}
+.entropy-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px}
+.entropy-bits{font-size:1.5rem;color:var(--brass-bright)}
+.entropy-verdict{font-size:.85rem;color:var(--ivory-shade);font-style:italic}
+.passline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.passphrase{
+  flex:1;min-width:220px;background:var(--felt-deep);border:1px solid var(--felt-line);
+  border-radius:9px;padding:10px 14px;font-size:.92rem;word-break:break-all;
+  color:var(--ivory);min-height:1.4em;user-select:all;
+}
+.passphrase.empty{color:var(--ivory-shade);font-style:italic;user-select:none}
+.copied{color:var(--brass-bright);font-size:.8rem;opacity:0;transition:opacity .25s}
+.copied.show{opacity:1}
+
+/* ---------- référence ---------- */
+details.ref{background:rgba(0,0,0,.22);border:1px solid var(--felt-line);border-radius:14px;margin-bottom:22px}
+details.ref summary{cursor:pointer;padding:16px 20px;font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--brass-bright);list-style:none}
+details.ref summary::-webkit-details-marker{display:none}
+details.ref summary::after{content:"+";float:right;font-size:1rem}
+details.ref[open] summary::after{content:"−"}
+.ref-body{padding:0 20px 20px}
+.ref-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ref-tools input{
+  flex:1;min-width:180px;background:var(--felt-deep);border:1px solid var(--felt-line);
+  border-radius:9px;padding:8px 12px;color:var(--ivory);font-size:.9rem;
+}
+.ref-tools input::placeholder{color:var(--ivory-shade);opacity:.7}
+.ref-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:680px){.ref-cols{grid-template-columns:1fr}}
+.ref-col h3{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ivory-shade);margin-bottom:8px}
+.ref-list{max-height:320px;overflow-y:auto;border:1px solid var(--felt-line);border-radius:9px;background:rgba(0,0,0,.18)}
+.ref-list div{display:flex;gap:10px;padding:3px 10px;font-size:.82rem}
+.ref-list div:nth-child(odd){background:rgba(255,255,255,.03)}
+.ref-list .c{color:var(--brass-bright);min-width:3.4em}
+
+/* ---------- notes ---------- */
+.notes{font-size:.84rem;color:var(--ivory-shade);line-height:1.65}
+.notes strong{color:var(--ivory)}
+.notes p+p{margin-top:8px}
+
+/* ---------- pavé de dés (signature) ---------- */
+.pad{
+  position:fixed;left:0;right:0;bottom:0;z-index:10;
+  background:linear-gradient(180deg,rgba(18,42,31,.92),var(--felt-deep));
+  backdrop-filter:blur(6px);
+  border-top:1px solid var(--felt-line);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+.pad-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.pad-hint{width:100%;text-align:center;font-size:.7rem;color:var(--ivory-shade);letter-spacing:.06em}
+.die-btn{
+  width:52px;height:52px;border-radius:11px;padding:0;cursor:pointer;
+  background:linear-gradient(160deg,var(--ivory),var(--ivory-shade));
+  border:1px solid var(--ivory-edge);
+  box-shadow:0 3px 0 rgba(0,0,0,.4), inset 0 1px 0 #fff;
+}
+.die-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.die-btn svg{width:38px;height:38px;display:block;margin:auto}
+.pad-back{
+  width:52px;height:52px;border-radius:11px;cursor:pointer;
+  background:transparent;border:1px solid var(--felt-line);color:var(--ivory-shade);font-size:1.15rem;
+}
+.pad-back:hover{border-color:var(--brass)}
+
+button:focus-visible,.slot:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--brass-bright);outline-offset:2px;border-radius:9px;
+}
+@media(prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* ---------- impression des tables ---------- */
+#printzone{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  body.print-ref > *:not(#printzone){display:none !important}
+  body.print-ref #printzone{display:block;font-family:Georgia,serif;color:#000}
+  #printzone h1{font-size:15pt;margin-bottom:2pt}
+  #printzone .sub{font-size:8.5pt;margin-bottom:10pt}
+  #printzone h2{font-size:10.5pt;margin:10pt 0 4pt;border-bottom:.5pt solid #000;page-break-after:avoid}
+  #printzone .plist{columns:4;column-gap:14pt;font-size:7.6pt;line-height:1.35}
+  #printzone .plist div{break-inside:avoid}
+  #printzone .pc{display:inline-block;min-width:2.6em;font-family:Consolas,monospace}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="eyebrow">Générateur hors ligne · dés physiques</div>
+  <h1 class="display">La Table <span class="amp">P·A·O</span></h1>
+  <p class="tagline display">L'entropie vient du dé. La mémoire vient de la scène.</p>
+  <div class="specs">
+    <span class="spec">216 personnages · 216 actions · 216 objets</span>
+    <span class="spec">23,3 bits par scène</span>
+    <span class="spec">100 % local — rien ne quitte cette page</span>
+  </div>
+  <div class="specs" style="margin-top:10px">
+    <a class="spec" href="methode.html" style="text-decoration:none;border-color:var(--brass);color:var(--brass-bright)">Lire la méthode complète →</a>
+    <a class="spec" href="table-pao-imprimable.pdf" style="text-decoration:none">Tables imprimables (PDF)</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="stepper">
+      <span>Scènes</span>
+      <button id="sc-minus" aria-label="Retirer une scène">−</button>
+      <span class="count" id="sc-count">3</span>
+      <button id="sc-plus" aria-label="Ajouter une scène">+</button>
+    </div>
+    <div class="toolbtns">
+      <button class="btn brass" id="btn-random" title="Remplit les dés restants avec crypto.getRandomValues — préférez de vrais dés pour la garantie maximale">Compléter au hasard (logiciel)</button>
+      <button class="btn" id="btn-clear">Tout effacer</button>
+    </div>
+  </div>
+
+  <div id="scenes"></div>
+
+  <section class="panel" aria-live="polite">
+    <h2>Entropie</h2>
+    <div class="meter"><div class="bar" id="meter-bar"></div></div>
+    <div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 bits</span></div>
+    <div class="entropy-line">
+      <span class="entropy-bits display" id="entropy-bits">0,0 bits</span>
+      <span class="entropy-verdict" id="entropy-verdict">Lancez trois dés, entrez la face : chaque élément complété ajoute 7,75 bits.</span>
+    </div>
+    <div class="passline">
+      <div class="passphrase mono empty" id="passphrase">La phrase à taper apparaîtra ici…</div>
+      <button class="btn" id="btn-copy">Copier</button>
+      <span class="copied" id="copied">Copiée ✓</span>
+    </div>
+  </section>
+
+  <details class="ref">
+    <summary>Tables de référence — les trois listes</summary>
+    <div class="ref-body">
+      <div class="ref-tools">
+        <input type="search" id="ref-search" placeholder="Filtrer les listes… (mot ou code, ex. 143)" aria-label="Filtrer les listes">
+        <button class="btn" id="btn-print">Imprimer les tables</button>
+      </div>
+      <div class="ref-cols">
+        <div class="ref-col"><h3>Personnages</h3><div class="ref-list mono" id="list-p"></div></div>
+        <div class="ref-col"><h3>Actions</h3><div class="ref-list mono" id="list-a"></div></div>
+        <div class="ref-col"><h3>Objets</h3><div class="ref-list mono" id="list-o"></div></div>
+      </div>
+    </div>
+  </details>
+
+  <section class="panel notes">
+    <h2>Sécurité &amp; méthode</h2>
+    <p><strong>Le dé physique est la référence.</strong> Lancez trois dés (ou un dé trois fois) par élément, entrez les faces dans l'ordre : premier dé = colonne des 36, deuxième = colonne des 6, troisième = unité. Le bouton « au hasard » utilise le générateur cryptographique du navigateur (<span class="mono">crypto.getRandomValues</span>), en local uniquement — acceptable, mais le dé reste supérieur car il ne dépend d'aucun logiciel.</p>
+    <p><strong>Ne rejouez jamais un tirage qui ne vous plaît pas.</strong> Relancer jusqu'à obtenir une scène « facile » détruit l'uniformité du tirage. La scène étrange est précisément celle qui se retient.</p>
+    <p><strong>Ce qui se tape</strong> : la ligne ci-dessus — les mots-clés sans article ni accent, séparés par des tirets. <strong>Ce qui se mémorise</strong> : la scène complète, visualisée avec exagération (taille, son, mouvement, absurde).</p>
+    <p><strong>Repères</strong> : 2 scènes ≈ 47 bits (minimum avec une KDF forte type Argon2id) · 3 scènes ≈ 70 bits (confortable, recommandé pour une passphrase maîtresse) · 4 scènes ≈ 93 bits (excellent). Marquez une scène « fantôme » pour appliquer le protocole papier : elle fait partie de la phrase mais ne s'écrit nulle part.</p>
+    <p><strong>Usage hors ligne</strong> : enregistrez cette page (Ctrl/Cmd+S) et ouvrez-la sans connexion. Aucune donnée n'est stockée ni transmise ; fermer l'onglet efface tout.</p>
+  </section>
+</main>
+
+<div class="pad" id="pad">
+  <div class="pad-inner">
+    <div class="pad-hint">Lancez un vrai dé, touchez la face obtenue — ou tapez 1 à 6 au clavier · ⌫ pour corriger</div>
+    <button class="pad-back" id="pad-back" aria-label="Effacer le dernier dé">⌫</button>
+    <!-- dés injectés ici -->
+  </div>
+</div>
+
+<div id="printzone" aria-hidden="true"></div>
+
+<script>
+// Listes PAO françaises — 216 entrées chacune (3 dés : (d1-1)*36 + (d2-1)*6 + (d3-1))
+const PERSONNES = [
+"un pirate","une astronaute","un clown","une sorcière","un chevalier","un facteur","un boulanger","un pompier","un plombier","un jardinier","un berger","un forgeron",
+"un cordonnier","un horloger","un apiculteur","un vigneron","un chirurgien","une dentiste","un notaire","une avocate","un juge","un arbitre","un gendarme","une détective",
+"un espion","un pilote","un capitaine","un matelot","une plongeuse","un mineur","un bûcheron","un chasseur","un pêcheur","un trappeur","un cow-boy","un torero",
+"un jockey","une alpiniste","un funambule","une trapéziste","un dompteur","un magicien","un mime","un ventriloque","une marionnettiste","un cuisinier","un pâtissier","un sommelier",
+"un serveur","un barman","un coiffeur","un barbier","un tailleur","une couturière","un mannequin","une photographe","un peintre","une sculptrice","un architecte","un maçon",
+"un charpentier","un couvreur","un ramoneur","un vitrier","un électricien","un garagiste","un chauffeur","un livreur","un éboueur","une bibliothécaire","un instituteur","un savant",
+"une chimiste","un astronome","une archéologue","un géologue","une infirmière","une sage-femme","un vétérinaire","un pharmacien","un opticien","un masseur","un boucher","un charcutier",
+"un fromager","un poissonnier","un épicier","un fleuriste","un bijoutier","un antiquaire","un brocanteur","un banquier","un douanier","un géomètre","un huissier","un maire",
+"un ministre","un ambassadeur","un général","un caporal","un soldat","un parachutiste","un artificier","un vigile","un roi","une reine","un prince","une princesse",
+"un écuyer","un bouffon","un troubadour","un moine","une nonne","un évêque","un pape","un pharaon","une momie","un gladiateur","un centurion","un légionnaire",
+"un viking","un samouraï","un ninja","une geisha","un sultan","un vizir","un tsar","un cosaque","un chaman","un druide","un enchanteur","une fée",
+"un lutin","un gnome","un troll","un ogre","un géant","un nain","un elfe","une sirène","un fantôme","un vampire","un loup-garou","un zombie",
+"un squelette","un diable","un ange","un robot","un extraterrestre","un naufragé","un bandit","un shérif","un vagabond","un ermite","un prophète","un fakir",
+"un derviche","un jongleur","un acrobate","un haltérophile","un boxeur","une escrimeuse","un archer","une nageuse","un cycliste","un marathonien","une gymnaste","un sumo",
+"un catcheur","une patineuse","un skieur","un surfeur","une danseuse","un maestro","une cantatrice","un violoniste","un pianiste","un trompettiste","un batteur","une harpiste",
+"un organiste","un poète","une romancière","un journaliste","un présentateur","un comédien","une cascadeuse","un réalisateur","un caméraman","Napoléon","Cléopâtre","César",
+"Einstein","Mozart","Beethoven","Chopin","Picasso","Molière","Voltaire","Hercule","Ulysse","Zeus","Neptune","Charlemagne",
+"Gutenberg","Pasteur","Curie","Léonard","Michel-Ange","Rembrandt","Darwin","Newton","Galilée","Archimède","Socrate","Vivaldi"
+];
+const ACTIONS = [
+"jongle avec","dévore","peint","sculpte","découpe","avale","lance","attrape","caresse","écrase","embrasse","chevauche",
+"escalade","enterre","déterre","arrose","brûle","congèle","aspire","balaie","repasse","tricote","coud","déchire",
+"plie","gonfle","polit","vernit","cloue","visse","scie","rabote","martèle","forge","soude","peigne",
+"rase","tond","épluche","râpe","pétrit","fouette","grille","savoure","renifle","lèche","mordille","croque",
+"gobe","gratte","frotte","astique","cire","brosse","rince","essore","étend","suspend","accroche","décroche",
+"empile","aligne","trie","compte","pèse","mesure","photographie","dessine","gribouille","tamponne","signe","déchiffre",
+"récite","chante pour","siffle","murmure à","gronde","applaudit","salue","défie","poursuit","esquive","plaque","soulève",
+"porte","traîne","pousse","tire","roule","catapulte","propulse","jette","bombarde","harponne","capture","apprivoise",
+"dresse","promène","berce","endort","réveille","chatouille","pince","tape sur","gifle","bouscule","renverse","redresse",
+"répare","démonte","assemble","colle","agrafe","épingle","boutonne","lace","noue","dénoue","tresse","enroule",
+"déroule","emballe","déballe","cache","dévoile","expose","vend","achète","échange","offre","dérobe","rend",
+"prête","emprunte","partage","distribue","collectionne","admire","contemple","inspecte","examine","ausculte","soigne","panse",
+"opère","vaccine","masse","maquille","déguise","habille","parfume","poudre","tatoue","transporte","téléporte","hypnotise",
+"ensorcelle","bénit","maudit","décore","encadre","illumine","allume","éteint","liquéfie","vaporise","pulvérise","broie",
+"moud","tamise","saupoudre","assaisonne","beurre","tartine","nappe","farcit","mijote","flambe","caramélise","presse",
+"filtre","verse","remplit","vide","boit","dribble avec","smashe","shoote dans","slalome entre","saute par-dessus","plonge dans","grimpe sur",
+"glisse sur","surfe sur","navigue sur","interviewe","filme","imprime","assomme","ligote","enferme","libère","plante","sème",
+"récolte","cueille","taille","greffe","butine","invoque","métamorphose","clone","miniaturise","agrandit","aplatit","tord"
+];
+const OBJETS = [
+"un aspirateur","une baleine","un accordéon","une enclume","un parapluie","une citrouille","un cactus","une théière","un trombone","une brouette","un phare","une ancre",
+"un télescope","une montgolfière","un tuba","une harpe","un xylophone","un métronome","une boussole","un sablier","une lanterne","un chandelier","une amphore","un tonneau",
+"une pioche","une pelle","un râteau","une perle","un lingot","une échelle","un escabeau","une corde","une chaîne","un cadenas","une clé","une serrure",
+"un aimant","un diamant","un grimoire","un parchemin","une plume","une loupe","une baignoire","un canapé","un tournesol","un miroir","un tapis","une comète",
+"un nuage","une horloge","un réveil","un grille-pain","un iceberg","un chaudron","un volcan","une casserole","une poêle","une marmite","une louche","une passoire",
+"un entonnoir","un arc-en-ciel","une piñata","un trampoline","une toupie","un cerf-volant","une raquette","un ballon","un trophée","une carafe","un drapeau","une potion",
+"un tablier","une toque","un chapeau","une écharpe","une tulipe","une botte","une pantoufle","un champignon","une couronne","un bonsaï","un bouclier","un sceptre",
+"une armure","un monocle","une canne","un parasol","un hamac","une tente","un igloo","une cabane","un moulin","une éolienne","un puits","une fontaine",
+"une pyramide","une statue","un totem","une gargouille","une girouette","un paratonnerre","une cheminée","un coffre","une épée","un pingouin","une girafe","un hippopotame",
+"un crocodile","une tortue","un hérisson","un paresseux","un tatou","une pieuvre","une méduse","un homard","un flamant","une autruche","un paon","un toucan",
+"un perroquet","une chouette","une chauve-souris","un blaireau","une loutre","un castor","un écureuil","une taupe","une marmotte","un lama","un chameau","un âne",
+"une chèvre","un bélier","un sanglier","un renard","un panda","un koala","un kangourou","un zèbre","un rhinocéros","un éléphant","un hamster","un poney",
+"un dauphin","un requin","un espadon","une anguille","un coquillage","une huître","un escargot","une coccinelle","un papillon","une libellule","un scarabée","une sauterelle",
+"une fourmi","une abeille","un cygne","un banjo","un ukulélé","une cornemuse","une flûte","un violoncelle","un tambour","une cloche","un gong","un gramophone",
+"une trottinette","un tricycle","un tandem","une calèche","un traîneau","un kayak","un pédalo","une gondole","un radeau","un zeppelin","une fusée","un sous-marin",
+"un tracteur","une locomotive","un téléphérique","un monocycle","un skateboard","une luge","une pastèque","un ananas","une banane","une aubergine","un artichaut","un poireau",
+"une betterave","un radis","un navet","une carotte","un chou","une baguette","un croissant","une brioche","un camembert","un saucisson","une gaufre","une crêpe",
+"un macaron","une meringue","un nougat","une guimauve","une sucette","un cornichon","un globe","un dictionnaire","un boulier","un microscope","une éprouvette","un alambic"
+];
+
+
+const LOG216 = Math.log2(216);
+const ROLES = ["PERSONNAGE","ACTION","OBJET"];
+const LISTS = [PERSONNES, ACTIONS, OBJETS];
+
+function keyOf(s){
+  let t = s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  t = t.replace(/^(un|une|le|la|les|des)\s+/,"").replace(/^[ld]'/,"");
+  return t.split(/\s+/)[0].replace(/[^a-z-]/g,"");
+}
+function idxOf(a,b,c){ return (a-1)*36 + (b-1)*6 + (c-1); }
+function codeOf(i){ return String(Math.floor(i/36)+1) + String(Math.floor(i%36/6)+1) + String(i%6+1); }
+function fmtBits(x){ return x.toFixed(1).replace(".",",") + " bits"; }
+
+const PIPS = {1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[0,2],[2,0],[2,2]],5:[[0,0],[0,2],[1,1],[2,0],[2,2]],6:[[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]]};
+function dieSVG(face, size){
+  const pos = [7,16,25];
+  const dots = PIPS[face].map(([r,c])=>`<circle cx="${pos[c]}" cy="${pos[r]}" r="3.1" fill="var(--pip)"/>`).join("");
+  return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="none" stroke="var(--ink)" stroke-width="1.4"/>${dots}</svg>`;
+}
+
+/* ---------- état ---------- */
+const state = { scenes: [], cursor: {s:0, p:0} };
+function newScene(){ return { rolls: new Array(9).fill(0), ghost:false }; }
+function initScenes(n){ state.scenes = Array.from({length:n}, newScene); state.cursor = {s:0,p:0}; }
+initScenes(3);
+
+function firstEmpty(){
+  for (let s=0;s<state.scenes.length;s++)
+    for (let p=0;p<9;p++)
+      if (!state.scenes[s].rolls[p]) return {s,p};
+  return null;
+}
+function normalizeCursor(){
+  const c = state.cursor;
+  if (c.s >= state.scenes.length) { const fe = firstEmpty(); state.cursor = fe || {s:0,p:0}; return; }
+  if (!state.scenes[c.s].rolls[c.p]) return; // position vide : ok
+  // position occupée : avancer vers la prochaine vide
+  const fe = firstEmpty();
+  if (fe) state.cursor = fe;
+}
+function pressFace(f){
+  normalizeCursor();
+  const c = state.cursor;
+  if (state.scenes[c.s].rolls[c.p]) return; // tout est plein
+  state.scenes[c.s].rolls[c.p] = f;
+  // avancer
+  let {s,p} = c;
+  p++;
+  while (s < state.scenes.length && p < 9 && state.scenes[s].rolls[p]) p++;
+  if (p >= 9) { s++; p = 0; }
+  while (s < state.scenes.length){
+    while (p < 9 && state.scenes[s].rolls[p]) p++;
+    if (p < 9) break;
+    s++; p = 0;
+  }
+  state.cursor = (s < state.scenes.length) ? {s,p} : c;
+  render();
+}
+function pressBack(){
+  // efface le dernier dé rempli (parcours inverse), le curseur s'y place
+  for (let s = state.scenes.length-1; s >= 0; s--){
+    const r = state.scenes[s].rolls;
+    for (let p = 8; p >= 0; p--){
+      if (r[p]) { r[p] = 0; state.cursor = {s,p}; render(); return; }
+    }
+  }
+}
+function secureRoll(){
+  const buf = new Uint8Array(1);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= 252);
+  return (buf[0] % 6) + 1;
+}
+function fillRandom(){
+  for (const sc of state.scenes)
+    for (let p=0;p<9;p++)
+      if (!sc.rolls[p]) sc.rolls[p] = secureRoll();
+  render();
+}
+
+/* ---------- rendu ---------- */
+const elScenes = document.getElementById("scenes");
+function elementOf(sc, e){
+  const r = sc.rolls.slice(e*3, e*3+3);
+  if (r.every(Boolean)){ const i = idxOf(r[0],r[1],r[2]); return { done:true, i, text: LISTS[e][i], key: keyOf(LISTS[e][i]) }; }
+  return { done:false };
+}
+function render(){
+  normalizeCursor();
+  elScenes.innerHTML = "";
+  state.scenes.forEach((sc, s) => {
+    const card = document.createElement("section");
+    card.className = "scene" + (sc.ghost ? " ghost" : "");
+    const els = [0,1,2].map(e => elementOf(sc, e));
+
+    let groups = "";
+    for (let e=0;e<3;e++){
+      let slots = "";
+      for (let k=0;k<3;k++){
+        const p = e*3+k, v = sc.rolls[p];
+        const active = state.cursor.s===s && state.cursor.p===p && !v;
+        slots += `<button class="slot${v?" filled":""}${active?" active":""}" data-s="${s}" data-p="${p}"
+          aria-label="Scène ${s+1}, ${ROLES[e].toLowerCase()}, dé ${k+1}${v?", face "+v:", vide"}">${v?dieSVG(v,30):""}</button>`;
+      }
+      const w = els[e].done
+        ? `<div class="word set">${els[e].text}<span class="code mono">${codeOf(els[e].i)}</span></div>`
+        : `<div class="word unset">3 dés à entrer</div>`;
+      groups += `<div class="group"><div class="group-label">${ROLES[e]}</div><div class="slots">${slots}</div>${w}</div>`;
+    }
+
+    const parts = els.map(x => x.done ? x.text : `<span class="pending">· · ·</span>`);
+    let sentence = parts.join(" ");
+    if (els[0].done) sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    const dot = els.every(x=>x.done) ? `<span class="done-dot"> ●</span>` : "";
+
+    card.innerHTML = `
+      <div class="scene-head">
+        <span class="scene-num">Scène ${s+1}</span>
+        <span class="fill"></span>
+        <button class="ghost-toggle" data-ghost="${s}" aria-pressed="${sc.ghost}">☾ fantôme</button>
+        <button class="scene-clear" data-clear="${s}">effacer</button>
+      </div>
+      <div class="ghost-note">Cette scène fait partie de la phrase mais ne s'écrit sur aucun papier — elle se mémorise.</div>
+      <div class="groups">${groups}</div>
+      <div class="sentence display">${sentence}${dot}</div>`;
+    elScenes.appendChild(card);
+  });
+
+  document.getElementById("sc-count").textContent = state.scenes.length;
+  document.getElementById("sc-minus").disabled = state.scenes.length <= 1;
+  document.getElementById("sc-plus").disabled = state.scenes.length >= 4;
+
+  // entropie
+  let done = 0;
+  const keys = [];
+  state.scenes.forEach(sc => {
+    const els = [0,1,2].map(e => elementOf(sc, e));
+    els.forEach(x => { if (x.done) done++; });
+    if (els.every(x=>x.done)) keys.push(...els.map(x=>x.key));
+  });
+  const bits = done * LOG216;
+  document.getElementById("entropy-bits").textContent = fmtBits(bits);
+  document.getElementById("meter-bar").style.width = Math.min(100, bits) + "%";
+  const v = document.getElementById("entropy-verdict");
+  if (done === 0) v.textContent = "Lancez trois dés, entrez la face : chaque élément complété ajoute 7,75 bits.";
+  else if (bits < 47) v.textContent = "Insuffisant seul — visez au moins 2 scènes complètes.";
+  else if (bits < 70) v.textContent = "Correct avec une KDF forte (Argon2id).";
+  else if (bits < 93) v.textContent = "Confortable — recommandé pour une passphrase maîtresse.";
+  else v.textContent = "Excellent — au-delà, le maillon faible est ailleurs.";
+
+  const pp = document.getElementById("passphrase");
+  const complete = keys.length === state.scenes.length * 3 && keys.length > 0;
+  if (keys.length){
+    pp.textContent = keys.join("-") + (complete ? "" : " …");
+    pp.classList.remove("empty");
+  } else {
+    pp.textContent = "La phrase à taper apparaîtra ici…";
+    pp.classList.add("empty");
+  }
+}
+
+/* ---------- pavé ---------- */
+const padInner = document.querySelector(".pad-inner");
+for (let f=1; f<=6; f++){
+  const b = document.createElement("button");
+  b.className = "die-btn"; b.dataset.face = f;
+  b.setAttribute("aria-label", "Face " + f);
+  b.innerHTML = dieSVG(f, 38);
+  padInner.appendChild(b);
+}
+padInner.addEventListener("click", e => {
+  const d = e.target.closest(".die-btn");
+  if (d) pressFace(+d.dataset.face);
+});
+document.getElementById("pad-back").addEventListener("click", pressBack);
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key >= "1" && e.key <= "6") pressFace(+e.key);
+  else if (e.key === "Backspace"){ e.preventDefault(); pressBack(); }
+});
+
+/* ---------- interactions scènes ---------- */
+elScenes.addEventListener("click", e => {
+  const slot = e.target.closest(".slot");
+  if (slot){
+    const s = +slot.dataset.s, p = +slot.dataset.p;
+    if (state.scenes[s].rolls[p]) { state.scenes[s].rolls[p] = 0; }
+    state.cursor = {s,p};
+    render();
+    return;
+  }
+  const g = e.target.closest("[data-ghost]");
+  if (g){ const s = +g.dataset.ghost; state.scenes[s].ghost = !state.scenes[s].ghost; render(); return; }
+  const c = e.target.closest("[data-clear]");
+  if (c){ const s = +c.dataset.clear; state.scenes[s] = Object.assign(newScene(), {ghost: state.scenes[s].ghost}); state.cursor = {s, p:0}; render(); }
+});
+
+document.getElementById("sc-plus").addEventListener("click", () => { if (state.scenes.length < 4){ state.scenes.push(newScene()); render(); } });
+document.getElementById("sc-minus").addEventListener("click", () => { if (state.scenes.length > 1){ state.scenes.pop(); render(); } });
+document.getElementById("btn-random").addEventListener("click", fillRandom);
+document.getElementById("btn-clear").addEventListener("click", () => { initScenes(state.scenes.length); render(); });
+
+document.getElementById("btn-copy").addEventListener("click", async () => {
+  const pp = document.getElementById("passphrase");
+  if (pp.classList.contains("empty")) return;
+  const txt = pp.textContent.replace(" …","");
+  try { await navigator.clipboard.writeText(txt); }
+  catch(_) {
+    const r = document.createRange(); r.selectNodeContents(pp);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    document.execCommand("copy");
+  }
+  const ok = document.getElementById("copied");
+  ok.classList.add("show"); setTimeout(()=>ok.classList.remove("show"), 1600);
+});
+
+/* ---------- référence ---------- */
+function buildRef(){
+  const targets = [["list-p",PERSONNES],["list-a",ACTIONS],["list-o",OBJETS]];
+  for (const [id, arr] of targets){
+    document.getElementById(id).innerHTML = arr.map((t,i)=>`<div data-t="${keyOf(t)} ${codeOf(i)}"><span class="c">${codeOf(i)}</span><span>${t}</span></div>`).join("");
+  }
+}
+buildRef();
+document.getElementById("ref-search").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  document.querySelectorAll(".ref-list div").forEach(d => {
+    d.style.display = !q || d.dataset.t.includes(q) || d.textContent.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(q) ? "" : "none";
+  });
+});
+
+/* ---------- impression ---------- */
+document.getElementById("btn-print").addEventListener("click", () => {
+  const z = document.getElementById("printzone");
+  const block = (title, arr) => `<h2>${title}</h2><div class="plist">` +
+    arr.map((t,i)=>`<div><span class="pc">${codeOf(i)}</span> ${t}</div>`).join("") + `</div>`;
+  z.innerHTML = `<h1>La Table P·A·O — tables de référence</h1>
+    <div class="sub">3 dés par élément : dé 1 = centaine (base 6), dé 2 = dizaine, dé 3 = unité. Une scène = Personnage + Action + Objet = 23,3 bits.</div>`
+    + block("Personnages (216)", PERSONNES) + block("Actions (216)", ACTIONS) + block("Objets (216)", OBJETS);
+  document.body.classList.add("print-ref");
+  window.print();
+  setTimeout(()=>document.body.classList.remove("print-ref"), 400);
+});
+
+render();
+</script>
+</body>
+</html>
