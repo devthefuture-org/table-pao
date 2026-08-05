@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Table PAO — générateur de passphrase Personnage·Action·Objet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23F4EFE1'/%3E%3Ccircle cx='30' cy='30' r='9' fill='%23B5372C'/%3E%3Ccircle cx='70' cy='30' r='9' fill='%23B5372C'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23B5372C'/%3E%3Ccircle cx='30' cy='70' r='9' fill='%23B5372C'/%3E%3Ccircle cx='70' cy='70' r='9' fill='%23B5372C'/%3E%3C/svg%3E">
 <script>
 // Applique le thème choisi avant le premier rendu (clé absente = suivre le système).
 try{
@@ -72,7 +73,7 @@ try{
   --pad-top:rgba(10,17,12,.92);
 }
 .theme-switch{
-  position:fixed;top:12px;right:12px;z-index:30;
+  position:fixed;top:12px;right:12px;z-index:30;margin:0;
   display:flex;gap:2px;padding:3px;
   background:rgba(0,0,0,.25);border:1px solid var(--felt-line);border-radius:999px;
   backdrop-filter:blur(4px);
@@ -243,11 +244,27 @@ button:focus-visible,.slot:focus-visible,input:focus-visible,summary:focus-visib
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
 
+/* header.wrap (0,1,1) : doit battre .wrap{padding:0 20px} (0,1,0) */
+@media(max-width:620px){header.wrap{padding-top:72px}}
+
 /* ---------- impression des tables ---------- */
 #printzone{display:none}
 @media print{
   body{background:#fff;color:#000;padding:0}
   .theme-switch{display:none}
+  /* Ré-ancre TOUS les tokens en encre-sur-blanc quel que soit le thème actif.
+     Spécificité (0,2,0) requise : un simple :root perdrait contre
+     :root[data-theme="dark"] et :root:not([data-theme="light"]). */
+  :root[data-theme], :root:not([data-theme]){
+    color-scheme:light;
+    --felt:#fff; --felt-deep:#f2f2f2; --felt-line:#bbb;
+    --ivory:#25332A; --ivory-shade:#4A5A4E; --ivory-edge:#8a8f85;
+    --ink:#25332A; --ink-soft:#4A5A4E;
+    --pip:#8a2b22; --brass:#6b5220; --brass-bright:#6b5220;
+    --card-hi:#fff; --card-lo:#fff; --card-gloss:transparent;
+    --group-bg:transparent; --gold-ink:#6b5220;
+    --die-gloss:transparent; --pad-top:#fff;
+  }
   body.print-ref > *:not(#printzone){display:none !important}
   body.print-ref #printzone{display:block;font-family:Georgia,serif;color:#000}
   #printzone h1{font-size:15pt;margin-bottom:2pt}
@@ -565,8 +582,8 @@ function render(){
   document.getElementById("meter-bar").style.width = Math.min(100, bits) + "%";
   const v = document.getElementById("entropy-verdict");
   if (done === 0) v.textContent = "Lancez trois dés, entrez la face : chaque élément complété ajoute 7,75 bits.";
-  else if (bits < 47) v.textContent = "Insuffisant seul — visez au moins 2 scènes complètes.";
-  else if (bits < 70) v.textContent = "Correct avec une KDF forte (Argon2id).";
+  else if (bits < 46) v.textContent = "Insuffisant seul — visez au moins 2 scènes complètes.";
+  else if (bits < 69) v.textContent = "Correct avec une KDF forte (Argon2id).";
   else if (bits < 93) v.textContent = "Confortable — recommandé pour une passphrase maîtresse.";
   else v.textContent = "Excellent — au-delà, le maillon faible est ailleurs.";
 
